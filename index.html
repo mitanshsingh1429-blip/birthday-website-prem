@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise!</title>
+    <style>
+        :root {
+            --primary-color: #ff4757;
+            --text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background-color: #1a1a1a;
+        }
+
+        /* Centering Container */
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            text-align: center;
+        }
+
+        /* Landing Page */
+        #landing-page {
+            z-index: 20;
+            padding: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: clamp(1rem, 5vw, 1.5rem); /* Dynamic font size */
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 71, 87, 0.3);
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(255, 71, 87, 0.4);
+        }
+
+        /* Birthday Page */
+        #birthday-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('prem_image.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: 10;
+            flex-direction: column;
+            animation: zoomIn 1.5s ease-out;
+        }
+
+        h1 {
+            color: white;
+            font-size: clamp(2.5rem, 10vw, 5rem); /* Scales from mobile to laptop */
+            text-shadow: var(--text-shadow);
+            margin: 10px;
+            z-index: 15;
+        }
+
+        /* Confetti Canvas */
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 12;
+        }
+
+        /* Animations */
+        @keyframes zoomIn {
+            from { transform: scale(1.2); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Mobile specific tweaks */
+        @media (max-width: 600px) {
+            h1 {
+                padding: 0 20px;
+                line-height: 1.2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="landing-page">
+        <button onclick="revealSurprise()">✨ Surprise Ahead! Click Me ✨</button>
+    </div>
+
+    <div id="birthday-page" class="container">
+        <canvas id="canvas"></canvas>
+        <h1>Happy Birthday suarr!! 🎂</h1>
+    </div>
+
+    <audio id="birthday-song" src="happy_bday_prem.mp3" loop></audio>
+
+    <script>
+        function revealSurprise() {
+            document.getElementById('landing-page').style.display = 'none';
+            const page = document.getElementById('birthday-page');
+            page.style.display = 'flex';
+            
+            document.getElementById('birthday-song').play();
+            startConfetti();
+        }
+
+        // Simple Confetti Logic
+        function startConfetti() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let pieces = [];
+            for (let i = 0; i < 100; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 10 + 5,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    speed: Math.random() * 3 + 2
+                });
+            }
+
+            function update() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speed;
+                    if (p.y > canvas.height) p.y = -20;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.size, p.size);
+                });
+                requestAnimationFrame(update);
+            }
+            update();
+        }
+    </script>
+</body>
+</html>
